@@ -1,0 +1,118 @@
+{
+# isa format looks like this:
+#  prefix: type[3] | opcode[5] | cond[4]
+#  A, B, W: 4 bits, IMM: 16 bits 
+#  type_0: A | B | W
+#  type_1: A
+#  type_2: W
+#  type_3: A | B | W | IMM
+#  type_4: A | IMM
+#  type_5: B | IMM
+#  type_6: W | IMM
+#  type_7: reserved/empty no operands
+#  types extend on prefix   
+
+# condition codes:
+# 0: always
+# 1: equal
+# 2: not equal
+# 3: greater than
+# 4: less than
+# 5: greater than or equal
+# 6: less than or equal
+# 7: overflow
+# 8: no overflow
+# 9: carry  
+# 10: no carry
+# ... up to 15: reserved  
+#
+# flag reg: 
+# Kernel_mode | int_en | 0 0 0 0 0 0 0 0 0 | OV | C | N | Z
+#
+# cpu pipeline:
+#                                         alu path -------------------------
+#                                        /                                  \
+# fetch -> decode --> rename -> dispatch -- lsu path -> lsu load/store queues -> unified writeback buffer -> phys flags/reg, pc
+#    |             \                     \                                  /                            \
+# br predictor     ROB                    reserved path --------------------
+#
+#
+#
+#
+# cpu contains 4 paths with 2 alu, 1 lsu, in future  1 mul/div and 1 fpu
+#
+# alu operations:
+  # logic unit:
+    # AND
+    # OR
+    # XOR
+    # NOT
+    # TEST
+
+  # arthemitic unit
+    # ADD
+    # ADDPC     for calls
+    # SUB
+    # CMP 
+    # ADC       
+    # SBC      
+
+  # shift unit
+    # SHL       
+    # SHR 
+    # SAR      
+
+  # MISC unit
+    # SELECT     choose between two values based on condition
+    # LDI
+    # BRA        branching handled by alu?
+    # BRAR       reg branch
+    # JMPI       absolute jump
+    # JMPR       reg jump
+
+# LSU operations
+  # STO        store word
+  # STOB       store lower byte
+  # STOBU      store upper byte
+  # LOD
+  # LODBU      zero extend
+  # LODBS      sign extend
+  # LODR       relative, [pc addr]
+
+  # LODI
+  # LODIBU 
+  # LODIBS
+  # STOI   word
+  # STOIB  lower byte
+  # STOIBU upper byte
+  # LODE   load effective [reg + imm]
+  # LODBE
+  # STOE   store effective [reg + imm]
+  # STOBE
+  # RET    load [reg] into pc 
+
+  # will create a flush (simplifies circuitry)
+  # SET_BASE 
+  # SET_LIMIT 
+
+  # INT_W     writes bit0 of imm into int flag
+  # INT     triggers interrupt
+  # IRET    take ptr to the ret addr in the a arg. internally automatically ors then ands the flags so that kernel mode == 0 and int en == 1
+
+ # (later)
+  # ALD    atomic load (uninterruptable)
+  # AST    atomic store 
+
+# MUL/DIV operations (second last thing ill implement)
+  # MUL        multiply (low half)
+  # MULH       high half of multiplication result
+  # MULU       unsigned multiplication (low half)
+  # MULHU      high half of unsigned product
+  # DIV        signed division A / B
+  # DIVU       unsigned division
+  # REM        remainder after division
+  # REMU       unsigned remainder
+
+# FPU operations (future not rn)
+
+}
